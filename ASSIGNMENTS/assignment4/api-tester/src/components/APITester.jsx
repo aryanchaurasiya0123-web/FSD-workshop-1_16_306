@@ -63,12 +63,17 @@ function APITester() {
 
       if (BODY_METHODS.has(method)) {
         if (body.trim() !== "") {
-          try {
-            JSON.parse(body);
-          } catch {
-            setError("Invalid JSON in request body.");
-            setLoading(false);
-            return;
+          const contentType = requestHeaders.get("content-type") ?? "";
+          const isJson = contentType.includes("application/json") || contentType.includes("+json");
+
+          if (isJson) {
+            try {
+              JSON.parse(body);
+            } catch {
+              setError("The request body must be valid JSON for this Content-Type.");
+              setLoading(false);
+              return;
+            }
           }
 
           options.body = body;
@@ -159,7 +164,7 @@ function APITester() {
         {BODY_METHODS.has(method) && (
           <div className="section">
             <label className="field" htmlFor="request-body">
-              <span>Request body</span>
+                <span>Request body (sent as written)</span>
             </label>
             <textarea
               id="request-body"
