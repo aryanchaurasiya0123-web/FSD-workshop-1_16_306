@@ -15,6 +15,7 @@ function APITester() {
   const [timeoutSeconds, setTimeoutSeconds] = useState(30);
   const [response, setResponse] = useState("");
   const [responseMetrics, setResponseMetrics] = useState(null);
+  const [responseHeaders, setResponseHeaders] = useState([]);
   const [status, setStatus] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -31,6 +32,7 @@ function APITester() {
       setError("Enter a valid HTTP or HTTPS URL.");
       setResponse("");
       setResponseMetrics(null);
+      setResponseHeaders([]);
       setStatus("");
       return;
     }
@@ -52,6 +54,7 @@ function APITester() {
       setError("Query parameters must be a JSON object with string, number, or boolean values.");
       setResponse("");
       setResponseMetrics(null);
+      setResponseHeaders([]);
       setStatus("");
       return;
     }
@@ -77,6 +80,7 @@ function APITester() {
       setError("Headers must be a JSON object with string values and valid header names.");
       setResponse("");
       setResponseMetrics(null);
+      setResponseHeaders([]);
       setStatus("");
       return;
     }
@@ -85,6 +89,7 @@ function APITester() {
       setError("Timeout must be between 1 and 300 seconds.");
       setResponse("");
       setResponseMetrics(null);
+      setResponseHeaders([]);
       setStatus("");
       return;
     }
@@ -100,6 +105,7 @@ function APITester() {
     setLoading(true);
     setResponse("");
     setResponseMetrics(null);
+    setResponseHeaders([]);
     setStatus("");
     setError("");
 
@@ -136,6 +142,7 @@ function APITester() {
 
       setStatus(`${res.status} ${res.statusText}`);
       const contentType = res.headers.get("content-type");
+      setResponseHeaders(Array.from(res.headers.entries()));
       const responseText = method === "HEAD" || res.status === 204
         ? ""
         : await res.text();
@@ -173,6 +180,7 @@ function APITester() {
   const clearAll = () => {
     setResponse("");
     setResponseMetrics(null);
+    setResponseHeaders([]);
     setStatus("");
     setError("");
     setBody("");
@@ -322,6 +330,24 @@ function APITester() {
               </dl>
             )}
           </div>
+        )}
+
+        {status && (
+          <details className="response-headers">
+            <summary>Response headers ({responseHeaders.length})</summary>
+            {responseHeaders.length > 0 ? (
+              <dl className="header-list">
+                {responseHeaders.map(([name, value]) => (
+                  <div key={name}>
+                    <dt>{name}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : (
+              <p className="field-hint">No response headers were exposed by the browser.</p>
+            )}
+          </details>
         )}
 
         {error && (
