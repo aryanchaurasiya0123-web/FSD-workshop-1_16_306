@@ -1,4 +1,5 @@
 import { useState } from "react";
+import "./api-tester.css";
 
 function APITester() {
   const [method, setMethod] = useState("GET");
@@ -70,257 +71,97 @@ function APITester() {
   };
 
   return (
-    <div style={styles.container}>
-      <div style={styles.card}>
-        <h1 style={styles.title}>API Tester</h1>
+    <main className="app-shell">
+      <section className="api-card" aria-labelledby="page-title">
+        <header className="page-header">
+          <p className="eyebrow">REQUEST WORKBENCH</p>
+          <h1 id="page-title">API Tester</h1>
 
-        <p style={styles.subtitle}>
-          Test APIs directly from the browser
-        </p>
+          <p className="subtitle">Test APIs directly from your browser.</p>
+        </header>
 
-        {/* Method + URL */}
-        <div style={styles.requestRow}>
-          <select
-            value={method}
-            onChange={(e) => setMethod(e.target.value)}
-            style={styles.method}
-          >
-            <option value="GET">GET</option>
-            <option value="POST">POST</option>
-            <option value="PUT">PUT</option>
-            <option value="DELETE">DELETE</option>
-          </select>
+        <div className="request-row">
+          <label className="field method-field">
+            <span>Method</span>
+            <select
+              value={method}
+              onChange={(e) => setMethod(e.target.value)}
+              className="text-control method-control"
+            >
+              <option value="GET">GET</option>
+              <option value="POST">POST</option>
+              <option value="PUT">PUT</option>
+              <option value="DELETE">DELETE</option>
+            </select>
+          </label>
 
-          <input
-            type="text"
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-            placeholder="Enter API URL"
-            style={styles.url}
-          />
+          <label className="field url-field">
+            <span>Request URL</span>
+            <input
+              type="url"
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+              placeholder="https://api.example.com/resource"
+              className="text-control"
+            />
+          </label>
         </div>
 
-        {/* Request Body */}
         {(method === "POST" || method === "PUT") && (
-          <div style={styles.section}>
-            <label style={styles.label}>Request Body</label>
-
+          <div className="section">
+            <label className="field" htmlFor="request-body">
+              <span>Request body</span>
+            </label>
             <textarea
+              id="request-body"
               value={body}
               onChange={(e) => setBody(e.target.value)}
               placeholder={`{
   "name": "John",
   "email": "john@example.com"
 }`}
-              style={styles.textarea}
+              className="text-control request-body"
             />
           </div>
         )}
 
-        {/* Buttons */}
-        <div style={styles.buttonRow}>
+        <div className="button-row">
           <button
             onClick={sendRequest}
             disabled={loading}
-            style={styles.sendButton}
+            className="button button-primary"
           >
             {loading ? "Sending..." : "Send Request"}
           </button>
 
-          <button onClick={clearAll} style={styles.clearButton}>
+          <button onClick={clearAll} className="button button-secondary">
             Clear
           </button>
         </div>
 
-        {/* Status */}
         {status && (
-          <div style={styles.section}>
-            <h3 style={styles.heading}>Status</h3>
-
-            <div style={styles.status}>
-              {status}
-            </div>
+          <div className="section">
+            <h2 className="section-title">Status</h2>
+            <div className="status-panel">{status}</div>
           </div>
         )}
 
-        {/* Error */}
         {error && (
-          <div style={styles.section}>
-            <h3 style={styles.heading}>Error</h3>
-
-            <div style={styles.error}>
-              {error}
-            </div>
+          <div className="section" role="alert">
+            <h2 className="section-title">Request error</h2>
+            <div className="error-panel">{error}</div>
           </div>
         )}
 
-        {/* Response */}
         {response && (
-          <div style={styles.section}>
-            <h3 style={styles.heading}>Response</h3>
-
-            <pre style={styles.response}>
-              {response}
-            </pre>
+          <div className="section">
+            <h2 className="section-title">Response</h2>
+            <pre className="response-panel">{response}</pre>
           </div>
         )}
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }
-
-const styles = {
-  container: {
-    width: "100%",
-    minHeight: "100vh",
-    backgroundColor: "#000",
-    color: "#fff",
-    padding: "40px 20px",
-    boxSizing: "border-box",
-  },
-
-  card: {
-    width: "100%",
-    maxWidth: "1000px",
-    margin: "0 auto",
-    backgroundColor: "#111",
-    border: "1px solid #333",
-    borderRadius: "10px",
-    padding: "30px",
-    boxSizing: "border-box",
-  },
-
-  title: {
-    margin: "0",
-    fontSize: "32px",
-    fontWeight: "600",
-  },
-
-  subtitle: {
-    color: "#aaa",
-    marginTop: "8px",
-    marginBottom: "30px",
-  },
-
-  requestRow: {
-    display: "flex",
-    gap: "10px",
-    width: "100%",
-  },
-
-  method: {
-    width: "120px",
-    backgroundColor: "#000",
-    color: "#fff",
-    border: "1px solid #444",
-    borderRadius: "6px",
-    padding: "13px",
-    fontSize: "15px",
-    cursor: "pointer",
-  },
-
-  url: {
-    flex: "1",
-    minWidth: "0",
-    backgroundColor: "#000",
-    color: "#fff",
-    border: "1px solid #444",
-    borderRadius: "6px",
-    padding: "13px",
-    fontSize: "15px",
-    outline: "none",
-    boxSizing: "border-box",
-  },
-
-  section: {
-    marginTop: "25px",
-  },
-
-  label: {
-    display: "block",
-    marginBottom: "10px",
-    fontSize: "15px",
-  },
-
-  heading: {
-    fontSize: "18px",
-    fontWeight: "500",
-    marginBottom: "10px",
-  },
-
-  textarea: {
-    width: "100%",
-    minHeight: "180px",
-    resize: "vertical",
-    backgroundColor: "#000",
-    color: "#fff",
-    border: "1px solid #444",
-    borderRadius: "6px",
-    padding: "15px",
-    fontSize: "14px",
-    fontFamily: "monospace",
-    boxSizing: "border-box",
-    outline: "none",
-  },
-
-  buttonRow: {
-    display: "flex",
-    gap: "10px",
-    marginTop: "20px",
-  },
-
-  sendButton: {
-    backgroundColor: "#fff",
-    color: "#000",
-    border: "none",
-    borderRadius: "6px",
-    padding: "12px 22px",
-    fontSize: "15px",
-    fontWeight: "600",
-    cursor: "pointer",
-  },
-
-  clearButton: {
-    backgroundColor: "#000",
-    color: "#fff",
-    border: "1px solid #555",
-    borderRadius: "6px",
-    padding: "12px 22px",
-    fontSize: "15px",
-    cursor: "pointer",
-  },
-
-  status: {
-    backgroundColor: "#000",
-    border: "1px solid #444",
-    borderRadius: "6px",
-    padding: "12px",
-    color: "#fff",
-  },
-
-  error: {
-    backgroundColor: "#000",
-    border: "1px solid #777",
-    borderRadius: "6px",
-    padding: "12px",
-    color: "#fff",
-  },
-
-  response: {
-    width: "100%",
-    maxHeight: "500px",
-    overflow: "auto",
-    backgroundColor: "#000",
-    border: "1px solid #444",
-    borderRadius: "6px",
-    padding: "15px",
-    color: "#fff",
-    fontSize: "14px",
-    lineHeight: "1.5",
-    whiteSpace: "pre-wrap",
-    wordBreak: "break-word",
-    boxSizing: "border-box",
-  },
-};
 
 export default APITester;
