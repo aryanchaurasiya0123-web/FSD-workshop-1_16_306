@@ -83,12 +83,17 @@
   margin-top: 26px;
 }
 
-.request-body {
-  min-height: 180px;
+.code-editor {
+  min-height: 120px;
+  margin-top: 8px;
   resize: vertical;
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
   font-size: 0.875rem;
   line-height: 1.55;
+}
+
+.request-body {
+  min-height: 180px;
 }
 
 .button-row {

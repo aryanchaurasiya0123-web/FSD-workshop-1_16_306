@@ -9,6 +9,7 @@ function APITester() {
   const [url, setUrl] = useState(
     "https://jsonplaceholder.typicode.com/users"
   );
+  const [headers, setHeaders] = useState('{\n  "Content-Type": "application/json"\n}');
   const [body, setBody] = useState("");
   const [response, setResponse] = useState("");
   const [status, setStatus] = useState("");
@@ -29,6 +30,26 @@ function APITester() {
       return;
     }
 
+    let requestHeaders;
+    try {
+      const parsedHeaders = JSON.parse(headers);
+      if (
+        !parsedHeaders ||
+        typeof parsedHeaders !== "object" ||
+        Array.isArray(parsedHeaders) ||
+        Object.values(parsedHeaders).some((value) => typeof value !== "string")
+      ) {
+        throw new Error();
+      }
+
+      requestHeaders = new Headers(parsedHeaders);
+    } catch {
+      setError("Headers must be a JSON object with string values and valid header names.");
+      setResponse("");
+      setStatus("");
+      return;
+    }
+
     setLoading(true);
     setResponse("");
     setStatus("");
@@ -37,9 +58,7 @@ function APITester() {
     try {
       const options = {
         method: method,
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: requestHeaders,
       };
 
       if (BODY_METHODS.has(method)) {
@@ -123,6 +142,20 @@ function APITester() {
           </label>
         </div>
 
+        <div className="section">
+          <label className="field" htmlFor="request-headers">
+            <span>Request headers (JSON object)</span>
+          </label>
+          <textarea
+            id="request-headers"
+            value={headers}
+            onChange={(e) => setHeaders(e.target.value)}
+            placeholder={'{\n  "Authorization": "Bearer token"\n}'}
+            className="text-control code-editor"
+            spellCheck="false"
+          />
+        </div>
+
         {BODY_METHODS.has(method) && (
           <div className="section">
             <label className="field" htmlFor="request-body">
@@ -136,7 +169,7 @@ function APITester() {
   "name": "John",
   "email": "john@example.com"
 }`}
-              className="text-control request-body"
+              className="text-control code-editor request-body"
             />
           </div>
         )}
