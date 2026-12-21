@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import "./api-tester.css";
 
 const METHODS = ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"];
@@ -12,10 +12,12 @@ function APITester() {
   const [queryParams, setQueryParams] = useState("{}");
   const [headers, setHeaders] = useState('{\n  "Content-Type": "application/json"\n}');
   const [body, setBody] = useState("");
+  const [timeoutSeconds, setTimeoutSeconds] = useState(30);
   const [response, setResponse] = useState("");
   const [status, setStatus] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const controllerRef = useRef(null);
 
   const sendRequest = async () => {
     let requestUrl;
@@ -75,6 +77,21 @@ function APITester() {
       return;
     }
 
+    if (!Number.isInteger(timeoutSeconds) || timeoutSeconds < 1 || timeoutSeconds > 300) {
+      setError("Timeout must be between 1 and 300 seconds.");
+      setResponse("");
+      setStatus("");
+      return;
+    }
+
+    const controller = new AbortController();
+    controllerRef.current = controller;
+    let timedOut = false;
+    const timeoutId = window.setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, timeoutSeconds * 1000);
+
     setLoading(true);
     setResponse("");
     setStatus("");
@@ -105,7 +122,10 @@ function APITester() {
         }
       }
 
-      const res = await fetch(requestUrl, options);
+      const res = await fetch(requestUrl, {
+        ...options,
+        signal: controller.signal,
+      });
 
       setStatus(`${res.status} ${res.statusText}`);
 
@@ -121,8 +141,16 @@ function APITester() {
         setResponse(data);
       }
     } catch (err) {
-      setError(err.message);
+      if (err.name === "AbortError") {
+        setError(timedOut ? `Request timed out after ${timeoutSeconds} seconds.` : "Request cancelled.");
+      } else {
+        setError(err.message);
+      }
     } finally {
+      window.clearTimeout(timeoutId);
+      if (controllerRef.current === controller) {
+        controllerRef.current = null;
+      }
       setLoading(false);
     }
   };
@@ -228,9 +256,33 @@ function APITester() {
             {loading ? "Sending..." : "Send Request"}
           </button>
 
-          <button onClick={clearAll} className="button button-secondary">
+          {loading && (
+            <button
+              onClick={() => controllerRef.current?.abort()}
+              className="button button-secondary"
+            >
+              Cancel request
+            </button>
+          )}
+
+          <button onClick={clearAll} className="button button-secondary" disabled={loading}>
             Clear
           </button>
+        </div>
+
+        <div className="timeout-control">
+          <label className="field" htmlFor="request-timeout">
+            <span>Timeout (seconds)</span>
+            <input
+              id="request-timeout"
+              type="number"
+              min="1"
+              max="300"
+              value={timeoutSeconds}
+              onChange={(e) => setTimeoutSeconds(Number(e.target.value))}
+              className="text-control"
+            />
+          </label>
         </div>
 
         {status && (

@@ -142,6 +142,16 @@
   background: #272d3a;
 }
 
+.timeout-control {
+  width: min(100%, 220px);
+  margin-top: 16px;
+}
+
+.timeout-control .text-control {
+  height: 42px;
+  padding: 8px 10px;
+}
+
 .section-title {
   margin: 0 0 10px;
   color: #e7eaf0;
