@@ -9,6 +9,7 @@ function APITester() {
   const [url, setUrl] = useState(
     "https://jsonplaceholder.typicode.com/users"
   );
+  const [queryParams, setQueryParams] = useState("{}");
   const [headers, setHeaders] = useState('{\n  "Content-Type": "application/json"\n}');
   const [body, setBody] = useState("");
   const [response, setResponse] = useState("");
@@ -29,6 +30,30 @@ function APITester() {
       setStatus("");
       return;
     }
+
+    let parsedQueryParams;
+    try {
+      parsedQueryParams = JSON.parse(queryParams);
+      if (
+        !parsedQueryParams ||
+        typeof parsedQueryParams !== "object" ||
+        Array.isArray(parsedQueryParams) ||
+        Object.values(parsedQueryParams).some(
+          (value) => !["string", "number", "boolean"].includes(typeof value),
+        )
+      ) {
+        throw new Error();
+      }
+    } catch {
+      setError("Query parameters must be a JSON object with string, number, or boolean values.");
+      setResponse("");
+      setStatus("");
+      return;
+    }
+
+    Object.entries(parsedQueryParams).forEach(([key, value]) => {
+      requestUrl.searchParams.set(key, String(value));
+    });
 
     let requestHeaders;
     try {
@@ -145,6 +170,21 @@ function APITester() {
               className="text-control"
             />
           </label>
+        </div>
+
+        <div className="section">
+          <label className="field" htmlFor="query-params">
+            <span>Query parameters (JSON object)</span>
+          </label>
+          <textarea
+            id="query-params"
+            value={queryParams}
+            onChange={(e) => setQueryParams(e.target.value)}
+            placeholder={'{\n  "page": "1"\n}'}
+            className="text-control code-editor"
+            spellCheck="false"
+          />
+          <p className="field-hint">Values replace matching parameters already in the URL.</p>
         </div>
 
         <div className="section">

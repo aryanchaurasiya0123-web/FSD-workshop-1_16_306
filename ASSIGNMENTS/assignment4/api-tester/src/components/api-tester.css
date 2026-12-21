@@ -70,6 +70,12 @@
   color: #737b8b;
 }
 
+.field-hint {
+  margin: 8px 0 0;
+  color: #9299a8;
+  font-size: 0.8rem;
+}
+
 .text-control:focus {
   border-color: #8392ff;
   outline: none;
