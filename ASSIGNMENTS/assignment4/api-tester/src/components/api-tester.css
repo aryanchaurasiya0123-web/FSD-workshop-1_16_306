@@ -257,8 +257,36 @@
   overflow-wrap: anywhere;
 }
 
+.response-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.response-heading .section-title {
+  margin-bottom: 0;
+}
+
+.response-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.response-actions .button {
+  min-height: 36px;
+  padding: 7px 11px;
+  font-size: 0.8rem;
+}
+
 @media (max-width: 560px) {
   .request-row {
     grid-template-columns: 1fr;
+  }
+
+  .response-heading {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }

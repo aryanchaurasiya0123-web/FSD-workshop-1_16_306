@@ -14,6 +14,10 @@ function APITester() {
   const [body, setBody] = useState("");
   const [timeoutSeconds, setTimeoutSeconds] = useState(30);
   const [response, setResponse] = useState("");
+  const [rawResponse, setRawResponse] = useState("");
+  const [isJsonResponse, setIsJsonResponse] = useState(false);
+  const [showRawResponse, setShowRawResponse] = useState(false);
+  const [copyMessage, setCopyMessage] = useState("");
   const [responseMetrics, setResponseMetrics] = useState(null);
   const [responseHeaders, setResponseHeaders] = useState([]);
   const [status, setStatus] = useState("");
@@ -31,6 +35,8 @@ function APITester() {
     } catch {
       setError("Enter a valid HTTP or HTTPS URL.");
       setResponse("");
+      setRawResponse("");
+      setIsJsonResponse(false);
       setResponseMetrics(null);
       setResponseHeaders([]);
       setStatus("");
@@ -53,6 +59,8 @@ function APITester() {
     } catch {
       setError("Query parameters must be a JSON object with string, number, or boolean values.");
       setResponse("");
+      setRawResponse("");
+      setIsJsonResponse(false);
       setResponseMetrics(null);
       setResponseHeaders([]);
       setStatus("");
@@ -79,6 +87,8 @@ function APITester() {
     } catch {
       setError("Headers must be a JSON object with string values and valid header names.");
       setResponse("");
+      setRawResponse("");
+      setIsJsonResponse(false);
       setResponseMetrics(null);
       setResponseHeaders([]);
       setStatus("");
@@ -88,6 +98,8 @@ function APITester() {
     if (!Number.isInteger(timeoutSeconds) || timeoutSeconds < 1 || timeoutSeconds > 300) {
       setError("Timeout must be between 1 and 300 seconds.");
       setResponse("");
+      setRawResponse("");
+      setIsJsonResponse(false);
       setResponseMetrics(null);
       setResponseHeaders([]);
       setStatus("");
@@ -104,6 +116,10 @@ function APITester() {
 
     setLoading(true);
     setResponse("");
+    setRawResponse("");
+    setIsJsonResponse(false);
+    setShowRawResponse(false);
+    setCopyMessage("");
     setResponseMetrics(null);
     setResponseHeaders([]);
     setStatus("");
@@ -147,16 +163,20 @@ function APITester() {
         ? ""
         : await res.text();
       let formattedResponse = responseText;
+      let canFormatJson = false;
 
       if (responseText && contentType?.toLowerCase().includes("json")) {
         try {
           formattedResponse = JSON.stringify(JSON.parse(responseText), null, 2);
+          canFormatJson = true;
         } catch {
           formattedResponse = responseText;
         }
       }
 
       setResponse(formattedResponse);
+      setRawResponse(responseText);
+      setIsJsonResponse(canFormatJson);
       setResponseMetrics({
         durationMs: Math.round(performance.now() - requestStartedAt),
         sizeBytes: new TextEncoder().encode(responseText).length,
@@ -179,12 +199,27 @@ function APITester() {
 
   const clearAll = () => {
     setResponse("");
+    setRawResponse("");
+    setIsJsonResponse(false);
+    setShowRawResponse(false);
+    setCopyMessage("");
     setResponseMetrics(null);
     setResponseHeaders([]);
     setStatus("");
     setError("");
     setBody("");
   };
+
+  const copyResponse = async () => {
+    try {
+      await navigator.clipboard.writeText(showRawResponse ? rawResponse : response);
+      setCopyMessage("Response copied to clipboard.");
+    } catch {
+      setCopyMessage("Clipboard is unavailable or access was denied by the browser.");
+    }
+  };
+
+  const displayedResponse = showRawResponse ? rawResponse : response;
 
   return (
     <main className="app-shell">
@@ -359,8 +394,24 @@ function APITester() {
 
         {response && (
           <div className="section">
-            <h2 className="section-title">Response</h2>
-            <pre className="response-panel">{response}</pre>
+            <div className="response-heading">
+              <h2 className="section-title">Response</h2>
+              <div className="response-actions">
+                {isJsonResponse && (
+                  <button
+                    className="button button-secondary"
+                    onClick={() => setShowRawResponse((current) => !current)}
+                  >
+                    {showRawResponse ? "Pretty view" : "Raw view"}
+                  </button>
+                )}
+                <button className="button button-secondary" onClick={copyResponse}>
+                  Copy response
+                </button>
+              </div>
+            </div>
+            <pre className="response-panel">{displayedResponse}</pre>
+            <p className="field-hint" aria-live="polite">{copyMessage}</p>
           </div>
         )}
       </section>
