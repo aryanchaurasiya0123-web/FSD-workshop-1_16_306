@@ -3,7 +3,6 @@ import http from "http";
 import fs from "fs";
 
 const port = 3000;
-
 const server = http.createServer((req, res) => {
   const { url, method } = req;
 
