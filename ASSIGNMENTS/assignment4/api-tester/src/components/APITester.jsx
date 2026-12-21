@@ -1,6 +1,9 @@
 import { useState } from "react";
 import "./api-tester.css";
 
+const METHODS = ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"];
+const BODY_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE", "OPTIONS"]);
+
 function APITester() {
   const [method, setMethod] = useState("GET");
   const [url, setUrl] = useState(
@@ -13,6 +16,19 @@ function APITester() {
   const [error, setError] = useState("");
 
   const sendRequest = async () => {
+    let requestUrl;
+    try {
+      requestUrl = new URL(url.trim());
+      if (!["http:", "https:"].includes(requestUrl.protocol)) {
+        throw new Error();
+      }
+    } catch {
+      setError("Enter a valid HTTP or HTTPS URL.");
+      setResponse("");
+      setStatus("");
+      return;
+    }
+
     setLoading(true);
     setResponse("");
     setStatus("");
@@ -26,8 +42,7 @@ function APITester() {
         },
       };
 
-      // Add request body only for POST and PUT
-      if (method === "POST" || method === "PUT") {
+      if (BODY_METHODS.has(method)) {
         if (body.trim() !== "") {
           try {
             JSON.parse(body);
@@ -41,7 +56,7 @@ function APITester() {
         }
       }
 
-      const res = await fetch(url, options);
+      const res = await fetch(requestUrl, options);
 
       setStatus(`${res.status} ${res.statusText}`);
 
@@ -88,10 +103,11 @@ function APITester() {
               onChange={(e) => setMethod(e.target.value)}
               className="text-control method-control"
             >
-              <option value="GET">GET</option>
-              <option value="POST">POST</option>
-              <option value="PUT">PUT</option>
-              <option value="DELETE">DELETE</option>
+              {METHODS.map((httpMethod) => (
+                <option key={httpMethod} value={httpMethod}>
+                  {httpMethod}
+                </option>
+              ))}
             </select>
           </label>
 
@@ -107,7 +123,7 @@ function APITester() {
           </label>
         </div>
 
-        {(method === "POST" || method === "PUT") && (
+        {BODY_METHODS.has(method) && (
           <div className="section">
             <label className="field" htmlFor="request-body">
               <span>Request body</span>
