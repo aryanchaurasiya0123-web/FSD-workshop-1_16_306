@@ -173,6 +173,32 @@
   color: #c9d0ff;
 }
 
+.response-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0 0;
+}
+
+.response-meta div {
+  min-width: 120px;
+  border: 1px solid #303644;
+  border-radius: 7px;
+  padding: 9px 12px;
+  background: #141821;
+}
+
+.response-meta dt {
+  color: #9299a8;
+  font-size: 0.75rem;
+}
+
+.response-meta dd {
+  margin: 3px 0 0;
+  color: #e7eaf0;
+  font-size: 0.875rem;
+}
+
 .error-panel {
   border-color: #75434b;
   color: #ffb6bd;

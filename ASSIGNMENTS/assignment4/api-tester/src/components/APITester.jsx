@@ -14,6 +14,7 @@ function APITester() {
   const [body, setBody] = useState("");
   const [timeoutSeconds, setTimeoutSeconds] = useState(30);
   const [response, setResponse] = useState("");
+  const [responseMetrics, setResponseMetrics] = useState(null);
   const [status, setStatus] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -29,6 +30,7 @@ function APITester() {
     } catch {
       setError("Enter a valid HTTP or HTTPS URL.");
       setResponse("");
+      setResponseMetrics(null);
       setStatus("");
       return;
     }
@@ -49,6 +51,7 @@ function APITester() {
     } catch {
       setError("Query parameters must be a JSON object with string, number, or boolean values.");
       setResponse("");
+      setResponseMetrics(null);
       setStatus("");
       return;
     }
@@ -73,6 +76,7 @@ function APITester() {
     } catch {
       setError("Headers must be a JSON object with string values and valid header names.");
       setResponse("");
+      setResponseMetrics(null);
       setStatus("");
       return;
     }
@@ -80,6 +84,7 @@ function APITester() {
     if (!Number.isInteger(timeoutSeconds) || timeoutSeconds < 1 || timeoutSeconds > 300) {
       setError("Timeout must be between 1 and 300 seconds.");
       setResponse("");
+      setResponseMetrics(null);
       setStatus("");
       return;
     }
@@ -94,6 +99,7 @@ function APITester() {
 
     setLoading(true);
     setResponse("");
+    setResponseMetrics(null);
     setStatus("");
     setError("");
 
@@ -122,24 +128,33 @@ function APITester() {
         }
       }
 
+      const requestStartedAt = performance.now();
       const res = await fetch(requestUrl, {
         ...options,
         signal: controller.signal,
       });
 
       setStatus(`${res.status} ${res.statusText}`);
-
       const contentType = res.headers.get("content-type");
+      const responseText = method === "HEAD" || res.status === 204
+        ? ""
+        : await res.text();
+      let formattedResponse = responseText;
 
-      if (contentType && contentType.includes("application/json")) {
-        const data = await res.json();
-
-        setResponse(JSON.stringify(data, null, 2));
-      } else {
-        const data = await res.text();
-
-        setResponse(data);
+      if (responseText && contentType?.toLowerCase().includes("json")) {
+        try {
+          formattedResponse = JSON.stringify(JSON.parse(responseText), null, 2);
+        } catch {
+          formattedResponse = responseText;
+        }
       }
+
+      setResponse(formattedResponse);
+      setResponseMetrics({
+        durationMs: Math.round(performance.now() - requestStartedAt),
+        sizeBytes: new TextEncoder().encode(responseText).length,
+        contentType: contentType || "Not provided",
+      });
     } catch (err) {
       if (err.name === "AbortError") {
         setError(timedOut ? `Request timed out after ${timeoutSeconds} seconds.` : "Request cancelled.");
@@ -157,6 +172,7 @@ function APITester() {
 
   const clearAll = () => {
     setResponse("");
+    setResponseMetrics(null);
     setStatus("");
     setError("");
     setBody("");
@@ -289,6 +305,22 @@ function APITester() {
           <div className="section">
             <h2 className="section-title">Status</h2>
             <div className="status-panel">{status}</div>
+            {responseMetrics && (
+              <dl className="response-meta">
+                <div>
+                  <dt>Time</dt>
+                  <dd>{responseMetrics.durationMs} ms</dd>
+                </div>
+                <div>
+                  <dt>Size</dt>
+                  <dd>{responseMetrics.sizeBytes} B</dd>
+                </div>
+                <div>
+                  <dt>Content type</dt>
+                  <dd>{responseMetrics.contentType}</dd>
+                </div>
+              </dl>
+            )}
           </div>
         )}
 
